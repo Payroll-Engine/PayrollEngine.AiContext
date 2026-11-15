@@ -48,25 +48,25 @@ When onboarding employees via the API or MCP, the Global Case Model provides a c
 This is equivalent to submitting multiple domain-specific case changes:
 
 ```json
-// Step 1: Employee identity (resolves to "DE.Arbeitnehmer" in Germany)
-{ "caseName": "Arbeitnehmer", "values": [
+// Step 1: Employee identity (resolves to "XX.Employee" in regulation XX)
+{ "caseName": "Employee", "values": [
     { "caseFieldName": "NationalId", "value": "12345678901" },
     { "caseFieldName": "DateOfBirth", "value": "1990-01-15" }
 ]}
 
-// Step 2: Employment (resolves to "DE.Beschaeftigung" in Germany)
-{ "caseName": "Beschaeftigung", "values": [
+// Step 2: Employment (resolves to "XX.Employment" in regulation XX)
+{ "caseName": "Employment", "values": [
     { "caseFieldName": "StartDate", "value": "2026-01-01" },
     { "caseFieldName": "WeeklyHours", "value": "40" }
 ]}
 
-// Step 3: Salary (resolves to "DE.Gehalt" in Germany)
-{ "caseName": "Gehalt", "values": [
+// Step 3: Salary (resolves to "XX.Salary" in regulation XX)
+{ "caseName": "Salary", "values": [
     { "caseFieldName": "MonthlySalary", "value": "5500", "start": "2026-01-01" }
 ]}
 ```
 
-The cluster model ensures the same integration logic works across all 11 supported countries.
+The cluster model ensures the same integration logic works across all supported regulations.
 
 ## Output format
 

@@ -75,8 +75,8 @@ Global Cases provide a standardised, country-agnostic integration interface for 
 
 ### How it works
 
-1. **Regulation authors** tag their country-specific cases with `GC.*` clusters (e.g. Germany's `Arbeitnehmer` case carries `clusters: ["GC.Employee"]`).
-2. **Adapters** write data using the domain cluster tags — the framework resolves `GC.Employee` to the country-specific case name (`DE.Arbeitnehmer`, `UK.PersonalDetails`, etc.) at runtime.
+1. **Regulation authors** tag their country-specific cases with `GC.*` clusters (e.g. a regulation's `Employee` case carries `clusters: ["GC.Employee"]`).
+2. **Adapters** write data using the domain cluster tags — the framework resolves `GC.Employee` to the country-specific case name (`XX.Employee`, `YY.PersonalDetails`, etc.) at runtime.
 3. **MCP/API consumers** query available cases per domain via `clusterSetName=GlobalCase` or the `build_case` tool.
 
 This allows the **same adapter code** to onboard employees into any country regulation without knowing the target case names.
