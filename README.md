@@ -12,7 +12,7 @@ concepts from scratch in every session, load the relevant context as system prom
 or project knowledge.
 
 For **regulation development** (Exchange JSON/YAML, No-Code, C# scripting), see
-[PayrollEngine.AiContext.Pro](https://payrollengine.org) — included in MCP Server Pro.
+[payrollengine.org](https://payrollengine.org).
 
 ## Context × Role Matrix
 

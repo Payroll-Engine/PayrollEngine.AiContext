@@ -4,9 +4,6 @@
 
 .DESCRIPTION
     Generates the MCP Server read-only tool inventory from McpServer/README.md.
-    
-    For Regulation context (Exchange schema, Scripting API, No-Code actions),
-    see Generate-AiContext.Pro.ps1 in PayrollEngine.AiContext.Pro.
 
 .PARAMETER ReposRoot
     Root directory containing all PE repositories.

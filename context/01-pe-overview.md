@@ -50,11 +50,6 @@ WebApp (Blazor)
 MCP Server OSS (Read-Only)
   └── AI agent read access to payroll data via natural language
 
-MCP Server Pro (Read + Write)
-  ├── All OSS read tools
-  └── Write tools: employee management, case changes, payrun execution
-  └── Consolidation tools: cross-tenant payroll aggregation (MultiTenant)
-
 pecmd CLI
   └── Exchange import, test execution, report export
 ```
