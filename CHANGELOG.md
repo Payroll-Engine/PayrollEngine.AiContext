@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Read tools of the `Regulator` role in `context/05-mcp-tools.md`
+- `Regulator` role in `context/01-pe-overview.md`: user roles, architecture, access control
 - Initial release of `PayrollEngine.AiContext`
 - `context/01-pe-overview.md` — core concepts, architecture, three roles
 - `context/05-mcp-tools.md` — MCP Server tool inventory (generated)

@@ -29,12 +29,13 @@ A single payslip line item. Examples: `BaseSalary`, `IncomeTax`, `SocialSecurity
 ### Collector
 Aggregation bucket accumulating wage type results. Examples: `GrossIncome`, `Deductions`, `NetPay`.
 
-## Two User Roles (MCP Context)
+## User Roles (MCP Context)
 
 | Role | Description | Primary Tools |
 |:-----|:------------|:--------------|
 | **Provider** | EOR, Bureau, PEO, HCM vendor integrating via REST API or MCP Server | REST API, MCP Server, WebApp |
 | **Automator** | DevOps / integration engineer | `pecmd` CLI, Client SDK, MCP Server |
+| **Regulator** | Payroll consultant maintaining data regulations; inspects the provenance manifests (`lex.json`) of statutory values | MCP Server (`Regulator` role, read-only), `pecmd` Lex commands |
 
 ## Architecture
 
@@ -48,7 +49,8 @@ WebApp (Blazor)
   └── Provider UI — case entry, payrun execution, reports
 
 MCP Server OSS (Read-Only)
-  └── AI agent read access to payroll data via natural language
+  ├── AI agent read access to payroll data via natural language
+  └── Regulator role: provenance manifests of data regulations (file based, no backend)
 
 pecmd CLI
   └── Exchange import, test execution, report export
@@ -89,5 +91,7 @@ The MCP Server exposes tools filtered by two independent dimensions:
 |:----------|:---------|
 | **Isolation Level** | Which records are accessible (`MultiTenant` / `Tenant` / `Division` / `Employee`) |
 | **Permission** | Which tools are registered (`Read` / `Write` / `None`) per role |
+
+The `Regulator` role is file based: its tools read only below the configured workspace roots and need no backend connection. Its permission defaults to `None`.
 
 See `05-mcp-tools.md` for the full tool inventory, permission matrix, and isolation level behaviour.
