@@ -56,32 +56,15 @@ pecmd CLI
   └── Exchange import, test execution, report export
 ```
 
-## Global Cases
+## Case Data Entry
 
-Global Cases provide a standardised, country-agnostic integration interface for data onboarding. Each payroll domain (identity, employment, salary, tax, social security, banking, …) is assigned a **cluster tag** prefixed with `GC.`:
+Cases and case fields are defined by the regulations of a payroll. A client discovers and fills them through the REST API, not through the MCP Server:
 
-| Cluster Tag | Domain | Example Fields |
-|:------------|:-------|:---------------|
-| `GC.Employee` | Identity / personal data | NationalId, TaxId, DateOfBirth, Gender |
-| `GC.Employment` | Contract, dates, hours | StartDate, EndDate, WeeklyHours, EmploymentType |
-| `GC.Salary` | Remuneration | MonthlySalary, HourlyRate, PayType |
-| `GC.Tax` | Tax withholding | TaxClass, Religion, TaxCode |
-| `GC.SocialSecurity` | Social insurance | InsuranceType, HealthInsuranceMandatory |
-| `GC.Banking` | Bank account | Iban, AccountNumber, SortCode |
-| `GC.Pension` | Pension / bAV | PensionScheme, EmployeeContribution |
-| `GC.Time` | Period hours | OvertimeHours, NightHours, SickDays |
-| `GC.Benefits` | Benefits in kind | CompanyCar, MealVouchers |
-| `GC.Garnishment` | Court orders | GarnishmentAmount, GarnishmentType |
-| `GC.Termination` | Exit / ETP | TerminationDate, SeverancePay |
-| `GC.Leave` | Leave entitlements | VacationDays, LeaveBalance |
+1. **Available cases** — `GET /api/tenants/{tenantId}/payrolls/{payrollId}/cases/available` with `caseType`, `employeeId` and `userId`
+2. **Build** — `POST /api/tenants/{tenantId}/payrolls/{payrollId}/cases/build/{caseName}` returns the case fields with value type, mandatory flag and default values
+3. **Submit** — `POST /api/tenants/{tenantId}/payrolls/{payrollId}/cases` with a case change: user, employee, division, case name and values
 
-### How it works
-
-1. **Regulation authors** tag their country-specific cases with `GC.*` clusters (e.g. a regulation's `Employee` case carries `clusters: ["GC.Employee"]`).
-2. **Adapters** write data using the domain cluster tags — the framework resolves `GC.Employee` to the country-specific case name (`XX.Employee`, `YY.PersonalDetails`, etc.) at runtime.
-3. **MCP/API consumers** query available cases per domain via `clusterSetName=GlobalCase` or the `build_case` tool.
-
-This allows the **same adapter code** to onboard employees into any country regulation without knowing the target case names.
+Case and case field names come from the regulation — discover them, never assume them. Available cases and case building accept an optional `clusterSetName` that restricts the result to a cluster set defined in the payroll.
 
 ## MCP Server Access Control
 

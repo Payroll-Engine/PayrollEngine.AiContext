@@ -5,10 +5,10 @@ All notable changes to the Payroll Engine AI Context Package will be documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> **For maintainers:** The `Release-Changelog.ps1` script automatically
-> replaces `[Unreleased]` with `[{version}] - {date}` and inserts a new
-> empty `[Unreleased]` block on each release. Do not manually rename this
-> section.
+> **For maintainers:** The version of this package follows the version of
+> `PayrollEngine.Mcp.Server`. On release, rename `[Unreleased]` to
+> `[{version}] - {date}` and insert a new empty `[Unreleased]` block — see
+> [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
 ---
 
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Agent skills in `skills/`: `payroll-engine-mcp-setup`, `payroll-engine-payroll-analysis`, `payroll-engine-pecmd`, `payroll-engine-payroll-test`
 - `devops/Generate-AiContext.ps1` copies the context files referenced by the skills into `skills/*/references`
+- Versioning: the package version follows `PayrollEngine.Mcp.Server`; `Generate-AiContext.ps1 -Version` writes it into `context/05-mcp-tools.md`, the skill references and `metadata.version` of every skill
 - Read tools of the `Regulator` role in `context/05-mcp-tools.md`
 - `Regulator` role in `context/01-pe-overview.md`: user roles, architecture, access control
 - Initial release of `PayrollEngine.AiContext`
@@ -27,6 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `prompts/automator.md` — system prompt for CLI / Client SDK automation
 - `docs/TestScenarios.md` — integration test scenarios
 - `devops/Generate-AiContext.ps1` — context regeneration script
+
+### Changed
+- `context/01-pe-overview.md`: case data entry through the REST API (available cases, build, submit) replaces the Global Cases section
+- `prompts/provider.md`: endpoint table and onboarding workflow use the real REST routes; payrun jobs are started asynchronously and polled
+- `prompts/automator.md`: `Report` command instead of `ReportExport`; Client SDK example uses the real `PayrollHttpClient` and `TenantService` signatures
+- `docs/TestScenarios.md`: payslip scenario at `Tenant` isolation (payroll tools are not registered at `Employee` isolation); new skill scenario
+
+### Removed
+- Tools that the read-only MCP Server does not have (`build_case`, `create_employee_case_change`)
+- Adapter commands and the adapter provider section from `prompts/automator.md`
+- References to context files that are not part of this package
 
 ---
 

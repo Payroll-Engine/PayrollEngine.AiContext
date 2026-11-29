@@ -18,58 +18,52 @@ The Payroll Engine exposes a full OpenAPI/Swagger REST API. Key endpoint groups:
 | Endpoint group | Description |
 |:---------------|:------------|
 | `/api/tenants` | Tenant management |
-| `/api/tenants/{id}/employees` | Employee CRUD |
-| `/api/tenants/{id}/payrolls` | Payroll management |
-| `/api/tenants/{id}/payruns` | Payrun management |
-| `/api/tenants/{id}/payrunJobs` | Start and monitor payrun jobs |
-| `/api/tenants/{id}/regulations` | Regulation management |
-| `/api/tenants/{id}/cases` | Case data entry (mutations) |
-| `/api/tenants/{id}/results` | Payrun results |
+| `/api/tenants/{tenantId}/employees` | Employee CRUD |
+| `/api/tenants/{tenantId}/payrolls` | Payroll management |
+| `/api/tenants/{tenantId}/payrolls/{payrollId}/cases` | Case discovery, case build and case data entry |
+| `/api/tenants/{tenantId}/payruns` | Payrun management |
+| `/api/tenants/{tenantId}/payruns/jobs` | Start and monitor payrun jobs |
+| `/api/tenants/{tenantId}/regulations` | Regulation management |
+| `/api/tenants/{tenantId}/payrollresults` | Payrun results |
 
 Full Swagger: `{BaseUrl}/swagger`
 
 ## How you work
 
-1. For data queries, use the MCP Server tools (`context/05-mcp-tools.md`) when available.
+1. For data queries, use the MCP Server tools (`context/05-mcp-tools.md`) when available. The MCP Server is read-only.
 2. For write operations, generate REST API calls with correct JSON payloads following the Exchange schema.
-3. Always include tenant ID in API paths.
-4. For case mutations, use the correct case type (`Employee`, `Company`, `National`, `Global`).
-5. For payrun jobs, show how to poll for completion (status: `Queued → Processing → Complete`).
-6. For employee onboarding, prefer the **Global Case Model** — use `GC.*` cluster tags to discover available cases per domain without knowing country-specific case names.
+3. Always include the tenant ID in API paths.
+4. For case data, use the correct case type (`Employee`, `Company`, `National`, `Global`).
+5. Payrun jobs run asynchronously: `POST /api/tenants/{tenantId}/payruns/jobs` returns HTTP 202 with a `Location` header; poll that URL until the job status is `Complete` (or `Abort` / `Cancel`).
+6. For employee onboarding, discover the cases of the payroll instead of assuming case names (see below).
 
-## Global Case Onboarding (Recommended)
+## Employee Onboarding
 
-When onboarding employees via the API or MCP, the Global Case Model provides a country-agnostic workflow:
+Case and case field names are defined by the regulations of the payroll. Discover them, then submit the values:
 
-1. **Discover available cases** — query cases with `clusterSetName=GlobalCase` to get all domain cases or filter by cluster (e.g. `GC.Employee`, `GC.Salary`).
-2. **Build the case** — use the `build_case` MCP tool with the resolved case name to get field definitions (types, mandatory flags, defaults).
-3. **Submit case changes** — use `create_employee_case_change` with the resolved case name and field values.
-
-This is equivalent to submitting multiple domain-specific case changes:
+1. **Discover** — `GET /api/tenants/{tenantId}/payrolls/{payrollId}/cases/available?caseType=Employee&employeeId={employeeId}&userId={userId}` lists the cases available for the employee.
+2. **Build** — `POST /api/tenants/{tenantId}/payrolls/{payrollId}/cases/build/{caseName}?employeeId={employeeId}&userId={userId}` returns the case fields with value type, mandatory flag and default values.
+3. **Submit** — `POST /api/tenants/{tenantId}/payrolls/{payrollId}/cases` with one case change per case:
 
 ```json
-// Step 1: Employee identity (resolves to "XX.Employee" in regulation XX)
-{ "caseName": "Employee", "values": [
-    { "caseFieldName": "NationalId", "value": "12345678901" },
-    { "caseFieldName": "DateOfBirth", "value": "1990-01-15" }
-]}
-
-// Step 2: Employment (resolves to "XX.Employment" in regulation XX)
-{ "caseName": "Employment", "values": [
-    { "caseFieldName": "StartDate", "value": "2026-01-01" },
-    { "caseFieldName": "WeeklyHours", "value": "40" }
-]}
-
-// Step 3: Salary (resolves to "XX.Salary" in regulation XX)
-{ "caseName": "Salary", "values": [
-    { "caseFieldName": "MonthlySalary", "value": "5500", "start": "2026-01-01" }
-]}
+{
+  "userId": 1,
+  "employeeId": 42,
+  "divisionId": 3,
+  "reason": "Onboarding",
+  "case": {
+    "caseName": "Salary",
+    "values": [
+      { "caseFieldName": "Salary", "value": "5500", "start": "2026-01-01T00:00:00Z" }
+    ]
+  }
+}
 ```
 
-The cluster model ensures the same integration logic works across all supported regulations.
+Both discovery and build accept an optional `clusterSetName` to restrict the result to a cluster set defined in the payroll.
 
 ## Output format
 
 - REST API examples as `curl` or C# `HttpClient` snippets
 - Exchange JSON fragments for import operations
-- Error handling: HTTP 400 (validation), 404 (not found), 409 (conflict)
+- Error handling: HTTP 400 (validation), 404 (not found), 409 (conflict), 422 (payrun job cannot be processed), 429 (rate limit for payrun job starts — retry later)

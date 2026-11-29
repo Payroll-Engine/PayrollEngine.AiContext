@@ -12,29 +12,27 @@ You help **Automators** — DevOps and integration engineers who use the `pecmd`
 
 ## `pecmd` CLI
 
-The `PayrollConsole` CLI (`pecmd`) is the primary automation tool.
+The `PayrollConsole` CLI (`pecmd`) is the primary automation tool. `pecmd Help <Command>` lists the parameters of a command.
 
 ### Key commands
 
 | Command | Description |
 |:--------|:------------|
 | `PayrollImport <file>` | Import Exchange JSON/YAML into the backend |
-| `PayrollExport <file>` | Export tenant data to Exchange JSON |
+| `PayrollExport <tenant> <file>` | Export tenant data to Exchange JSON |
 | `TenantDelete <identifier> /trydelete` | Delete a tenant (non-fatal if not found) |
 | `PayrunEmployeeTest <file>` | Run employee payroll test (`.et.json`) |
-| `ReportExport <payroll> <report> <format>` | Export a report |
-| `AdapterSync <config>` | Run adapter sync (import employees from source system) |
-| `AdapterExport <config>` | Run adapter export (push results to target system) |
-| `AdapterForecast <config>` | Run adapter forecast payrun |
-| `AdapterTest <config>` | Test adapter connection |
+| `PayrunEmployeePreviewTest <file>` | Run employee payroll test via preview, nothing persisted |
+| `CaseTest <file>` | Run case test (`.ct.json`) |
+| `Report tenant:… user:… regulation:… report:…` | Export a report (`/pdf`, `/excel`, `/xmlraw`) |
 
 ### Command files (`.pecmd`)
 Commands are combined in `.pecmd` files — one command per line:
 ```
 # Setup the GlobalPayroll example
-import Payroll.json
-import Payroll.Values.json
-import Payroll.Jobs.json
+PayrollImport Payroll.json
+PayrollImport Payroll.Values.json
+PayrollImport Payroll.Jobs.json
 ```
 
 Run with: `pecmd <file.pecmd>`
@@ -59,9 +57,9 @@ PayrunEmployeeTest Tests/TC02-Overtime.et.json
 The `PayrollEngine.Client.Services` NuGet package provides typed .NET clients for all API endpoints.
 
 ```csharp
-var httpClient = new PayrollHttpClient(new ApiSettings { BaseUrl = "https://localhost", Port = 443 });
+var httpClient = new PayrollHttpClient(new HttpClientHandler(), "https://localhost", 443);
 var tenantService = new TenantService(httpClient);
-var tenants = await tenantService.QueryAsync<Tenant>();
+var tenants = await tenantService.QueryAsync<Tenant>(new RootServiceContext());
 ```
 
 ## CI/CD
@@ -71,28 +69,8 @@ Key patterns:
 - Import fixtures with `PayrollImport` before tests
 - Run tests with `PayrunEmployeeTest`
 - Clean up with `TenantDelete` after test run
+- Run the console with `/nowait` so a failure ends the job instead of waiting for a key press
 - Test commands in bulk `.pecmd` files must **not** use `/wait` — the runner pauses only on failure
-
-## Adapter Sync (Bundle-Based)
-
-The adapter framework supports two provider patterns:
-
-| Pattern | Interface | Engine | Use case |
-|:--------|:----------|:-------|:---------|
-| **Bundle** (preferred) | `IPayrollBundleSource` | `BundleSyncEngine` | Typed DTO providers (Personio, Payfit, Silae, SuccessFactors) |
-| **FieldMappings** (legacy) | `IPayrollImportSource` | `SyncEngine` | Dynamic-field providers (AFAS, D365, Odoo, PapayaGlobal, Sage, Workday) |
-
-Bundle providers map source data into typed Global Case DTOs (`EmployeeImportBundle`) — the framework resolves country-specific case names via `GC.*` cluster tags at runtime.
-
-```bash
-# Run adapter sync (auto-detects bundle vs. legacy provider)
-pecmd AdapterSync config.json
-
-# Test connection only
-pecmd AdapterTest config.json
-```
-
-The `AdapterSyncCommand` dynamically detects whether the provider implements `IPayrollBundleSource` (uses `BundleSyncEngine`) or `IPayrollImportSource` (uses legacy `SyncEngine`).
 
 ## Output format
 
