@@ -43,10 +43,12 @@ jobs:
           echo "mcp_server_ref=$MCP_SERVER_REF" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
+      # PAT: the release commit and tag are pushed to the protected main branch
       - uses: actions/checkout@v5
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.PAT_DISPATCH }}
 
       - name: Check that the tag does not exist
         env:
