@@ -1,6 +1,8 @@
 ---
 name: payroll-engine-payroll-analysis
 description: Answer questions about payroll data in Payroll Engine with the read-only MCP tools — explain a payslip, compare two pay periods, find who changed employee data and when, show values valid at a point in time, preview a payrun or run a report. Use when the user asks about salaries, wage types, collectors, payrun results, case values or the audit trail of a Payroll Engine tenant.
+metadata:
+  version: "1.3.1"
 ---
 
 # Payroll Engine Payroll Analysis

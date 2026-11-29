@@ -1,6 +1,8 @@
 ---
 name: payroll-engine-pecmd
 description: Write and run Payroll Engine console (pecmd) commands and .pecmd command files — tenant setup and teardown, Exchange imports, payrun, case and report tests, report export, and CI pipelines. Use when the user creates or edits a .pecmd file, scripts a Payroll Engine import or test run, or runs Payroll Engine tests in a build pipeline.
+metadata:
+  version: "1.3.1"
 ---
 
 # Payroll Engine Console (pecmd)

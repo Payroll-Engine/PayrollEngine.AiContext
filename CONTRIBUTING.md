@@ -44,7 +44,9 @@ The version of this package is the version of `PayrollEngine.Mcp.Server`, becaus
 
 1. Run `devops/Generate-AiContext.ps1 -Version <version>` — writes the version into `context/05-mcp-tools.md`, the skill references and `metadata.version` of every `SKILL.md`. Without `-Version` the script takes `<Version>` of `PayrollEngine.Mcp.Server/Directory.Build.props`.
 2. In `CHANGELOG.md` rename `[Unreleased]` to `[<version>] - <date>`, add a new empty `[Unreleased]` block and the compare link.
-3. Commit and tag the commit `v<version>`.
+3. Commit, tag the commit `v<version>` and push the tag.
+
+Pushing the tag starts `.github/workflows/release.yml`: it checks that `context/05-mcp-tools.md`, every `SKILL.md` and the CHANGELOG carry the version, takes the CHANGELOG section `[<version>]` as release notes and attaches `PayrollEngine.AiContext-<version>.zip` (`context/`, `prompts/`, `skills/`). A version with a pre-release suffix (`1.4.0-rc.1`) becomes a pre-release. To repeat a failed run, start the workflow manually with the version of the existing tag.
 
 The version of a copied skill is in its front matter (`metadata.version`); compare it with `get_server_info` of the MCP Server in use.
 

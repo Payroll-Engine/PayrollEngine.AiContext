@@ -2,7 +2,7 @@
 name: payroll-engine-mcp-setup
 description: Configure the read-only Payroll Engine MCP server for an AI client — isolation level, role permissions, backend connection, offline Regulator profile, and the client entry for Claude Desktop, Cursor or Docker. Use when the user wants to connect an AI assistant to Payroll Engine, restrict MCP access to a tenant, division or employee, or find out why MCP tools are missing or the server does not start.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Payroll Engine MCP Server Setup

@@ -1,6 +1,8 @@
 ---
 name: payroll-engine-payroll-test
 description: Write, review and debug Payroll Engine payroll tests — employee payrun tests (.et.json/.et.yaml), payrun tests (.pt.json) and case tests (.ct.json) with case data, payrun job invocations and expected wage type and collector results. Use when the user creates a payroll test, a test fails with wrong or missing values, an import reports a duplicate entry, or test data dates need to be set.
+metadata:
+  version: "1.3.1"
 ---
 
 # Payroll Engine Payroll Tests

@@ -56,6 +56,10 @@ devops/
 
 Files marked `[generated]` are overwritten by `Generate-AiContext.ps1` on each release.
 
+## Versioning
+
+The package version equals the version of the [MCP Server](https://github.com/Payroll-Engine/PayrollEngine.Mcp.Server) it describes; releases are tagged `v<version>`, and each release carries a zip with `context/`, `prompts/` and `skills/`. Every skill carries its version in the front matter (`metadata.version`), every generated file in its header.
+
 ## Usage
 
 ### Skills

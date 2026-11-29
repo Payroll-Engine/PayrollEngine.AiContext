@@ -1,0 +1,96 @@
+name: Release
+
+# Creates the GitHub release of a pushed version tag v<version>.
+# The generated files are committed before the tag (devops/Generate-AiContext.ps1
+# needs the sibling repositories and does not run here).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of an existing tag v<version> (e.g. 1.3.1)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine version
+        id: params
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="${REF_NAME#v}"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version '$VERSION' (expected major.minor.patch[-prerelease])"
+            exit 1
+          fi
+          if [[ "$VERSION" == *-* ]]; then PRERELEASE=true; else PRERELEASE=false; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ steps.params.outputs.version }}
+
+      - name: Verify version in generated files
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: |
+          FAILED=0
+          if ! grep -qF "<!-- MCP Server version: $VERSION -->" context/05-mcp-tools.md; then
+            echo "::error file=context/05-mcp-tools.md::Version $VERSION missing - run Generate-AiContext.ps1 -Version $VERSION"
+            FAILED=1
+          fi
+          for SKILL in skills/*/SKILL.md; do
+            if ! grep -qF "  version: \"$VERSION\"" "$SKILL"; then
+              echo "::error file=$SKILL::metadata.version is not $VERSION - run Generate-AiContext.ps1 -Version $VERSION"
+              FAILED=1
+            fi
+          done
+          if ! grep -qF "## [$VERSION]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::No section [$VERSION]"
+            FAILED=1
+          fi
+          exit $FAILED
+
+      - name: Extract release notes
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: |
+          awk -v header="## [$VERSION]" '
+            index($0, header) == 1 { found = 1; next }
+            found && (/^## \[/ || /^---/) { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error file=CHANGELOG.md::Section [$VERSION] is empty"
+            exit 1
+          fi
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: |
+          zip -r "PayrollEngine.AiContext-$VERSION.zip" context prompts skills README.md CHANGELOG.md LICENSE
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.params.outputs.version }}
+          name: v${{ steps.params.outputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.params.outputs.prerelease }}
+          files: PayrollEngine.AiContext-${{ steps.params.outputs.version }}.zip
