@@ -3,7 +3,8 @@
     Regenerates [generated] files in PayrollEngine.AiContext (OSS) from source repositories.
 
 .DESCRIPTION
-    Generates the MCP Server read-only tool inventory from McpServer/README.md.
+    Generates the MCP Server read-only tool inventory from McpServer/README.md
+    and copies the context files referenced by the skills into skills/*/references.
 
 .PARAMETER ReposRoot
     Root directory containing all PE repositories.
@@ -31,7 +32,7 @@ function Write-Warn([string]$msg) { Write-Host "  WARN $msg" -ForegroundColor Ye
 # ---------------------------------------------------------------------------
 # MCP Tools -- extract from McpServer README.md
 # ---------------------------------------------------------------------------
-Write-Host "`n[1/1] MCP tools (README extraction)" -ForegroundColor White
+Write-Host "`n[1/2] MCP tools (README extraction)" -ForegroundColor White
 
 if (-not (Test-Path $mcpReadme)) {
     Write-Warn "McpServer README not found at $mcpReadme - skipping"
@@ -56,6 +57,32 @@ else {
 
     Set-Content -Path $outMcp -Value $sb.ToString() -Encoding UTF8
     Write-Ok "Generated $outMcp"
+}
+
+# ---------------------------------------------------------------------------
+# Skill references -- copies of context files, a skill folder must be self-contained
+# ---------------------------------------------------------------------------
+Write-Host "`n[2/2] Skill references (context copies)" -ForegroundColor White
+
+$skillReferences = @(
+    @{ Skill = 'payroll-engine-mcp-setup';         Source = '05-mcp-tools.md';   Target = 'mcp-tools.md' },
+    @{ Skill = 'payroll-engine-payroll-analysis';  Source = '01-pe-overview.md'; Target = 'pe-overview.md' },
+    @{ Skill = 'payroll-engine-payroll-analysis';  Source = '05-mcp-tools.md';   Target = 'mcp-tools.md' }
+)
+
+foreach ($reference in $skillReferences) {
+    $source = Join-Path $aiContextRoot (Join-Path 'context' $reference.Source)
+    $targetDir = Join-Path $aiContextRoot (Join-Path 'skills' (Join-Path $reference.Skill 'references'))
+    $target = Join-Path $targetDir $reference.Target
+    if (-not (Test-Path $source)) {
+        Write-Warn "Context file not found: $source - skipping"
+        continue
+    }
+    if (-not (Test-Path $targetDir)) {
+        $null = New-Item -ItemType Directory -Path $targetDir
+    }
+    Copy-Item -Path $source -Destination $target -Force
+    Write-Ok "Copied $($reference.Source) -> skills/$($reference.Skill)/references/$($reference.Target)"
 }
 
 Write-Host "`nDone.`n" -ForegroundColor Green
