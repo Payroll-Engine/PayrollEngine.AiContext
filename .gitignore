@@ -1,2 +1,5 @@
 # No generated files to ignore in OSS context
 # (Exchange schema lives in PayrollEngine.AiContext.Pro)
+
+# Source repositories checked out by the release workflow
+.repos/

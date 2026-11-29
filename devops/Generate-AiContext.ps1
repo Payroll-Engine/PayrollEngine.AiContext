@@ -31,7 +31,7 @@ $aiContextRoot = Split-Path $PSScriptRoot -Parent
 $mcpRepo       = Join-Path $ReposRoot 'PayrollEngine.Mcp.Server'
 $mcpReadme     = Join-Path $mcpRepo 'README.md'
 $mcpProps      = Join-Path $mcpRepo 'Directory.Build.props'
-$outMcp        = Join-Path $aiContextRoot 'context\05-mcp-tools.md'
+$outMcp        = Join-Path (Join-Path $aiContextRoot 'context') '05-mcp-tools.md'
 $utf8NoBom     = New-Object System.Text.UTF8Encoding($false)
 
 function Write-Step([string]$msg) { Write-Host "  $msg" -ForegroundColor Cyan }

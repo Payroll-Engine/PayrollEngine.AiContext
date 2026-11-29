@@ -40,13 +40,16 @@ To update generated content, modify the source repositories and re-run the gener
 
 ## Releases
 
-The version of this package is the version of `PayrollEngine.Mcp.Server`, because `context/05-mcp-tools.md` describes the tools of that server. A release follows each release of the MCP Server:
+The version of this package is the version of `PayrollEngine.Mcp.Server`, because `context/05-mcp-tools.md` describes the tools of that server. A release follows each release of the MCP Server.
 
-1. Run `devops/Generate-AiContext.ps1 -Version <version>` — writes the version into `context/05-mcp-tools.md`, the skill references and `metadata.version` of every `SKILL.md`. Without `-Version` the script takes `<Version>` of `PayrollEngine.Mcp.Server/Directory.Build.props`.
-2. In `CHANGELOG.md` rename `[Unreleased]` to `[<version>] - <date>`, add a new empty `[Unreleased]` block and the compare link.
-3. Commit, tag the commit `v<version>` and push the tag.
+Add every change under `[Unreleased]` in `CHANGELOG.md`. To release, start the workflow **Release** (Actions → Release → Run workflow) with the version. It:
 
-Pushing the tag starts `.github/workflows/release.yml`: it checks that `context/05-mcp-tools.md`, every `SKILL.md` and the CHANGELOG carry the version, takes the CHANGELOG section `[<version>]` as release notes and attaches `PayrollEngine.AiContext-<version>.zip` (`context/`, `prompts/`, `skills/`). A version with a pre-release suffix (`1.4.0-rc.1`) becomes a pre-release. To repeat a failed run, start the workflow manually with the version of the existing tag.
+1. checks out `PayrollEngine.Mcp.Server` at `mcp_server_ref` (empty = tag `v<version>`) and runs `devops/Generate-AiContext.ps1 -Version <version>` — writes the version into `context/05-mcp-tools.md`, the skill references and `metadata.version` of every `SKILL.md`
+2. runs `devops/Update-Changelog.ps1 -Version <version>` — renames `[Unreleased]` to `[<version>] - <date>`, adds a new empty `[Unreleased]` section and updates the links; stops when `[Unreleased]` has no entries
+3. commits `release: v<version>` on `main`, tags it `v<version>` and pushes both
+4. creates the GitHub release with the CHANGELOG section as notes and `PayrollEngine.AiContext-<version>.zip` (`context/`, `prompts/`, `skills/`); a version with a pre-release suffix (`1.4.0-rc.1`) becomes a pre-release
+
+The workflow stops when the tag already exists. Both scripts also run locally; without `-Version` the generator takes `<Version>` of `PayrollEngine.Mcp.Server/Directory.Build.props`.
 
 The version of a copied skill is in its front matter (`metadata.version`); compare it with `get_server_info` of the MCP Server in use.
 

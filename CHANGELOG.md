@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 > **For maintainers:** The version of this package follows the version of
-> `PayrollEngine.Mcp.Server`. On release, rename `[Unreleased]` to
-> `[{version}] - {date}` and insert a new empty `[Unreleased]` block — see
-> [CONTRIBUTING.md](CONTRIBUTING.md#releases).
+> `PayrollEngine.Mcp.Server`. Add changes under `[Unreleased]`; the release
+> workflow renames it to `[{version}] - {date}` and inserts a new empty
+> `[Unreleased]` block — see [CONTRIBUTING.md](CONTRIBUTING.md#releases).
 
 ---
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Agent skills in `skills/`: `payroll-engine-mcp-setup`, `payroll-engine-payroll-analysis`, `payroll-engine-pecmd`, `payroll-engine-payroll-test`
 - `devops/Generate-AiContext.ps1` copies the context files referenced by the skills into `skills/*/references`
 - Versioning: the package version follows `PayrollEngine.Mcp.Server`; `Generate-AiContext.ps1 -Version` writes it into `context/05-mcp-tools.md`, the skill references and `metadata.version` of every skill
-- `.github/workflows/release.yml`: a pushed tag `v<version>` creates the GitHub release with the CHANGELOG section as notes and a zip of `context/`, `prompts/` and `skills/`
+- `.github/workflows/release.yml`: manual release for a version — regenerates the context from the MCP Server README, closes the CHANGELOG section (`devops/Update-Changelog.ps1`), commits and tags `v<version>` and creates the GitHub release with a zip of `context/`, `prompts/` and `skills/`
 - Read tools of the `Regulator` role in `context/05-mcp-tools.md`
 - `Regulator` role in `context/01-pe-overview.md`: user roles, architecture, access control
 - Initial release of `PayrollEngine.AiContext`
@@ -43,5 +43,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-<!-- LINKS-START — managed by Release-Changelog.ps1, do not edit manually -->
+<!-- LINKS-START — updated by devops/Update-Changelog.ps1 -->
 [Unreleased]: https://github.com/Payroll-Engine/PayrollEngine.AiContext/compare/main...HEAD

@@ -1,70 +1,81 @@
 name: Release
 
-# Creates the GitHub release of a pushed version tag v<version>.
-# The generated files are committed before the tag (devops/Generate-AiContext.ps1
-# needs the sibling repositories and does not run here).
+# Releases the AI context for a version of PayrollEngine.Mcp.Server:
+# regenerates the context from the server README, closes the CHANGELOG section,
+# commits and tags v<version> on main and creates the GitHub release.
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version of an existing tag v<version> (e.g. 1.3.1)'
+        description: 'Release version (e.g. 1.3.1 or 1.4.0-rc.1)'
         required: true
+      mcp_server_ref:
+        description: 'Ref of PayrollEngine.Mcp.Server whose README is the source of the tool inventory (empty = tag v<version>)'
+        required: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Determine version
+      - name: Determine parameters
         id: params
         env:
-          EVENT_NAME: ${{ github.event_name }}
           INPUT_VERSION: ${{ inputs.version }}
-          REF_NAME: ${{ github.ref_name }}
+          INPUT_MCP_SERVER_REF: ${{ inputs.mcp_server_ref }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            VERSION="$INPUT_VERSION"
-          else
-            VERSION="${REF_NAME#v}"
-          fi
+          VERSION="$INPUT_VERSION"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Invalid version '$VERSION' (expected major.minor.patch[-prerelease])"
             exit 1
           fi
+          MCP_SERVER_REF="$INPUT_MCP_SERVER_REF"
+          if [ -z "$MCP_SERVER_REF" ]; then MCP_SERVER_REF="v$VERSION"; fi
           if [[ "$VERSION" == *-* ]]; then PRERELEASE=true; else PRERELEASE=false; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "mcp_server_ref=$MCP_SERVER_REF" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
         with:
-          ref: v${{ steps.params.outputs.version }}
+          ref: main
+          fetch-depth: 0
 
-      - name: Verify version in generated files
+      - name: Check that the tag does not exist
         env:
           VERSION: ${{ steps.params.outputs.version }}
         run: |
-          FAILED=0
-          if ! grep -qF "<!-- MCP Server version: $VERSION -->" context/05-mcp-tools.md; then
-            echo "::error file=context/05-mcp-tools.md::Version $VERSION missing - run Generate-AiContext.ps1 -Version $VERSION"
-            FAILED=1
+          if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists"
+            exit 1
           fi
-          for SKILL in skills/*/SKILL.md; do
-            if ! grep -qF "  version: \"$VERSION\"" "$SKILL"; then
-              echo "::error file=$SKILL::metadata.version is not $VERSION - run Generate-AiContext.ps1 -Version $VERSION"
-              FAILED=1
-            fi
-          done
-          if ! grep -qF "## [$VERSION]" CHANGELOG.md; then
-            echo "::error file=CHANGELOG.md::No section [$VERSION]"
-            FAILED=1
-          fi
-          exit $FAILED
+
+      - uses: actions/checkout@v5
+        with:
+          repository: Payroll-Engine/PayrollEngine.Mcp.Server
+          ref: ${{ steps.params.outputs.mcp_server_ref }}
+          path: .repos/PayrollEngine.Mcp.Server
+
+      - name: Generate context
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: |
+          ./devops/Generate-AiContext.ps1 -ReposRoot "$env:GITHUB_WORKSPACE/.repos" -Version $env:VERSION
+          Remove-Item -Recurse -Force "$env:GITHUB_WORKSPACE/.repos"
+
+      - name: Update CHANGELOG
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: ./devops/Update-Changelog.ps1 -Version $env:VERSION
 
       - name: Extract release notes
         env:
@@ -74,23 +85,35 @@ jobs:
             index($0, header) == 1 { found = 1; next }
             found && (/^## \[/ || /^---/) { exit }
             found { print }
-          ' CHANGELOG.md > release-notes.md
-          if ! grep -q '[^[:space:]]' release-notes.md; then
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
             echo "::error file=CHANGELOG.md::Section [$VERSION] is empty"
             exit 1
           fi
+
+      - name: Commit and tag
+        env:
+          VERSION: ${{ steps.params.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: v$VERSION"
+          git tag "v$VERSION"
+          git push origin main
+          git push origin "v$VERSION"
 
       - name: Package
         env:
           VERSION: ${{ steps.params.outputs.version }}
         run: |
-          zip -r "PayrollEngine.AiContext-$VERSION.zip" context prompts skills README.md CHANGELOG.md LICENSE
+          zip -r "$RUNNER_TEMP/PayrollEngine.AiContext-$VERSION.zip" context prompts skills README.md CHANGELOG.md LICENSE
 
       - name: Create release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.params.outputs.version }}
           name: v${{ steps.params.outputs.version }}
-          body_path: release-notes.md
+          body_path: ${{ runner.temp }}/release-notes.md
           prerelease: ${{ steps.params.outputs.prerelease }}
-          files: PayrollEngine.AiContext-${{ steps.params.outputs.version }}.zip
+          files: ${{ runner.temp }}/PayrollEngine.AiContext-${{ steps.params.outputs.version }}.zip
