@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- UNRELEASED-START -->
 ## [Unreleased]
 
+## [1.3.1] - 2026-11-29
+
 ### Added
 - Agent skills in `skills/`: `payroll-engine-mcp-setup`, `payroll-engine-payroll-analysis`, `payroll-engine-pecmd`, `payroll-engine-payroll-test`
 - `devops/Generate-AiContext.ps1` copies the context files referenced by the skills into `skills/*/references`
@@ -44,4 +46,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 <!-- LINKS-START — updated by devops/Update-Changelog.ps1 -->
-[Unreleased]: https://github.com/Payroll-Engine/PayrollEngine.AiContext/compare/main...HEAD
+[Unreleased]: https://github.com/Payroll-Engine/PayrollEngine.AiContext/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/Payroll-Engine/PayrollEngine.AiContext/releases/tag/v1.3.1
